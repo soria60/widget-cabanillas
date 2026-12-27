@@ -49,6 +49,6 @@ public class Inicio extends Activity {
         int alto = getIntent().getIntExtra("alto", 174);
         hueco.getLayoutParams().height = Math.round(alto * getResources().getDisplayMetrics().density);
         hueco.removeAllViews();
-        hueco.addView(Widget.vista(this, alto).apply(this, hueco));
+        hueco.addView(Widget.vista(this, 0, alto).apply(this, hueco));
     }
 }

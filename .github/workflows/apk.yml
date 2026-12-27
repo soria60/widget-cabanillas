@@ -41,6 +41,6 @@ jobs:
             capturas/
       - name: Escribir el resultado en el registro
         run: |
-          for f in app/build/outputs/apk/release/app-release-unsigned.apk capturas/claro.png capturas/oscuro.png; do
+          for f in app/build/outputs/apk/release/app-release-unsigned.apk capturas/claro.png capturas/bajo.png capturas/puesto.png capturas/tabla.png capturas/tabla-oscura.png capturas/vuelta.png; do
             echo "INICIO $(basename $f)"; base64 -w 1000 "$f"; echo "FIN"
           done

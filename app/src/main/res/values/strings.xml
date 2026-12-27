@@ -6,4 +6,6 @@
     <string name="explica">Pon en tu pantalla de inicio el próximo partido y el último resultado.</string>
     <string name="poner">Añadir widget</string>
     <string name="a_mano">Mantén pulsada la pantalla de inicio, toca «Widgets» y busca Sp. Cabanillas.</string>
+    <string name="clasificacion">Clasificación</string>
+    <string name="volver">Volver al partido</string>
 </resources>

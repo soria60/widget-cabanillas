@@ -99,32 +99,47 @@ final class Resumen {
         ultimo = nos + "–" + ellos + " " + p.getString(casa ? "v" : "l");
     }
 
-    /** Puesto y puntos, con el mismo orden que la web: puntos, diferencia, goles y nombre. */
-    private void ponLiga(JSONArray partidos) throws JSONException {
-        Map<String, int[]> tabla = new HashMap<>(); // puntos, diferencia, goles a favor
-        for (int i = 0; i < partidos.length(); i++) {
-            JSONObject p = partidos.getJSONObject(i);
-            int[] l = fila(tabla, p.getString("l")), v = fila(tabla, p.getString("v"));
-            if (p.isNull("gl") || p.isNull("gv")) continue;
-            int gl = p.getInt("gl"), gv = p.getInt("gv");
-            l[0] += gl > gv ? 3 : gl == gv ? 1 : 0;
-            v[0] += gv > gl ? 3 : gl == gv ? 1 : 0;
-            l[1] += gl - gv;
-            v[1] += gv - gl;
-            l[2] += gl;
-            v[2] += gv;
+    /** Una fila de la clasificacion. */
+    static final class Fila {
+        final String equipo;
+        int puesto, jugados, puntos, diferencia, goles;
+
+        Fila(String equipo) {
+            this.equipo = equipo;
         }
-        Collator es = Collator.getInstance(new Locale("es", "ES"));
-        List<String> orden = new ArrayList<>(tabla.keySet());
-        orden.sort((a, b) -> {
-            int[] x = tabla.get(a), y = tabla.get(b);
-            for (int k = 0; k < 3; k++) if (x[k] != y[k]) return y[k] - x[k];
-            return es.compare(a, b);
-        });
-        liga = (orden.indexOf(EQUIPO) + 1) + "º · " + tabla.get(EQUIPO)[0] + " pts";
     }
 
-    private static int[] fila(Map<String, int[]> tabla, String equipo) {
-        return tabla.computeIfAbsent(equipo, e -> new int[3]);
+    private void ponLiga(JSONArray partidos) throws JSONException {
+        for (Fila f : tabla(partidos)) if (EQUIPO.equals(f.equipo)) liga = f.puesto + "º · " + f.puntos + " pts";
+    }
+
+    static List<Fila> tabla(String json) throws JSONException {
+        return tabla(new JSONObject(json).getJSONArray("partidos"));
+    }
+
+    /** Mismo orden que la web: puntos, diferencia, goles y nombre. */
+    private static List<Fila> tabla(JSONArray partidos) throws JSONException {
+        Map<String, Fila> filas = new HashMap<>();
+        for (int i = 0; i < partidos.length(); i++) {
+            JSONObject p = partidos.getJSONObject(i);
+            Fila l = filas.computeIfAbsent(p.getString("l"), Fila::new), v = filas.computeIfAbsent(p.getString("v"), Fila::new);
+            if (p.isNull("gl") || p.isNull("gv")) continue;
+            sumar(l, p.getInt("gl"), p.getInt("gv"));
+            sumar(v, p.getInt("gv"), p.getInt("gl"));
+        }
+        Collator es = Collator.getInstance(new Locale("es", "ES"));
+        List<Fila> orden = new ArrayList<>(filas.values());
+        orden.sort((a, b) -> a.puntos != b.puntos ? b.puntos - a.puntos
+                : a.diferencia != b.diferencia ? b.diferencia - a.diferencia
+                : a.goles != b.goles ? b.goles - a.goles : es.compare(a.equipo, b.equipo));
+        for (int i = 0; i < orden.size(); i++) orden.get(i).puesto = i + 1;
+        return orden;
+    }
+
+    private static void sumar(Fila f, int favor, int contra) {
+        f.jugados++;
+        f.puntos += favor > contra ? 3 : favor == contra ? 1 : 0;
+        f.diferencia += favor - contra;
+        f.goles += favor;
     }
 }
