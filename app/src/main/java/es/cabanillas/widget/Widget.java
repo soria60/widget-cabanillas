@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.time.LocalDateTime;
@@ -52,11 +53,13 @@ public class Widget extends AppWidgetProvider {
         return dp > 0 ? dp : 174;
     }
 
-    /** El widget para un alto en dp: si no cabe todo, se quita la fila de abajo. */
+    /** El widget para un alto en dp: si no cabe todo, se quitan filas y se reduce el titular. */
     static RemoteViews vista(Context c, int alto) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         float letra = c.getResources().getConfiguration().fontScale;
         v.setViewVisibility(R.id.pie, alto < 44 + 104 * letra ? View.GONE : View.VISIBLE);
+        v.setTextViewTextSize(R.id.cuando, TypedValue.COMPLEX_UNIT_SP, alto < 44 + 80 * letra ? 20 : 27);
+        v.setViewVisibility(R.id.detalle, alto < 44 + 64 * letra ? View.GONE : View.VISIBLE);
         String json = Descarga.guardado(c);
         if (json != null) {
             try {

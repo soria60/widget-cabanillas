@@ -24,7 +24,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginVertical="24dp"
-        android:text="@string/poner" />
+        android:backgroundTint="@color/rojo"
+        android:paddingHorizontal="24dp"
+        android:text="@string/poner"
+        android:textColor="#FFFFFF" />
 
     <TextView
         android:layout_width="match_parent"
