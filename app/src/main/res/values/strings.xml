@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sp. Cabanillas</string>
+    <string name="actualizar">Actualizar</string>
+    <string name="cargando">Cargando…</string>
+    <string name="explica">Pon en tu pantalla de inicio el próximo partido y el último resultado.</string>
+    <string name="poner">Añadir widget</string>
+    <string name="a_mano">Mantén pulsada la pantalla de inicio, toca «Widgets» y busca Sp. Cabanillas.</string>
+</resources>
