@@ -3,11 +3,15 @@ package es.cabanillas.widget;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.FrameLayout;
 
-/** Una sola pantalla, con el boton que pone el widget. */
+/** Una sola pantalla: como queda el widget y el boton que lo pone. */
 public class Inicio extends Activity {
+    private final SharedPreferences.OnSharedPreferenceChangeListener alCambiar = (s, k) -> runOnUiThread(this::mostrar);
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -19,5 +23,27 @@ public class Inicio extends Activity {
         } else {
             poner.setVisibility(View.GONE);
         }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        getSharedPreferences("datos", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(alCambiar);
+        mostrar();
+        Descarga.ahora(this);
+    }
+
+    @Override
+    protected void onStop() {
+        getSharedPreferences("datos", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(alCambiar);
+        super.onStop();
+    }
+
+    private void mostrar() {
+        FrameLayout hueco = findViewById(R.id.muestra);
+        int alto = getIntent().getIntExtra("alto", 174);
+        hueco.getLayoutParams().height = Math.round(alto * getResources().getDisplayMetrics().density);
+        hueco.removeAllViews();
+        hueco.addView(Widget.vista(this, alto).apply(this, hueco));
     }
 }

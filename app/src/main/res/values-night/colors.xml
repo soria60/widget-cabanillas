@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="fondo">#0F2A1C</color>
-    <color name="tinta">#E6F5EB</color>
-    <color name="suave">#B5D3C1</color>
-    <color name="acento">#8FE0B2</color>
+    <color name="rojo">#C8102E</color>
+    <color name="fondo">#1E1A1B</color>
+    <color name="tinta">#F2EEEE</color>
+    <color name="suave">#B5ABAD</color>
+    <color name="linea">#3A3234</color>
+    <color name="verde">#5CCB8C</color>
+    <color name="verde_suave">#16301F</color>
+    <color name="ganado">#1F8A4C</color>
+    <color name="empatado">#94680A</color>
+    <color name="perdido">#C8102E</color>
 </resources>

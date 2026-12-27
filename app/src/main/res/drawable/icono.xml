@@ -1,10 +1,4 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#13633B" android:pathData="M0,0h48v48h-48z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M8,24a16,16 0,1 0,32 0a16,16 0,1 0,-32 0" />
-    <path android:fillColor="#16241C" android:pathData="M24.00,18.00 L29.71,22.15 L27.53,28.85 L20.47,28.85 L18.29,22.15 Z" />
-    <path android:strokeColor="#16241C" android:strokeWidth="1.4" android:pathData="M24.00,18.00 L24.00,12.00" />
-    <path android:strokeColor="#16241C" android:strokeWidth="1.4" android:pathData="M29.71,22.15 L35.41,20.29" />
-    <path android:strokeColor="#16241C" android:strokeWidth="1.4" android:pathData="M27.53,28.85 L31.05,33.71" />
-    <path android:strokeColor="#16241C" android:strokeWidth="1.4" android:pathData="M20.47,28.85 L16.95,33.71" />
-    <path android:strokeColor="#16241C" android:strokeWidth="1.4" android:pathData="M18.29,22.15 L12.59,20.29" />
-</vector>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/icono_fondo" />
+    <foreground android:drawable="@drawable/icono_balon" />
+</adaptive-icon>

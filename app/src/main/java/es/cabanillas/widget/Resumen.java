@@ -1,11 +1,16 @@
 package es.cabanillas.widget;
 
+import java.text.Collator;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -13,7 +18,8 @@ import org.json.JSONObject;
 /** Los textos del widget, sacados de datos.json. No depende de Android. */
 final class Resumen {
     static final String EQUIPO = "Sp. Cabanillas";
-    String cuando = "Fin de liga", rival = "", detalle = "", ultimo = "";
+    /** Letra del ultimo resultado: V, E, D, o vacia si no se ha jugado nada. */
+    String cuando = "Fin de liga", rival = "", detalle = "", letra = "", ultimo = "Sin resultados", liga = "";
 
     static Resumen de(String json, LocalDateTime ahora) throws JSONException {
         JSONObject datos = new JSONObject(json);
@@ -31,7 +37,10 @@ final class Resumen {
         }
         Resumen r = new Resumen();
         if (proximo != null) r.ponProximo(datos, proximo, ahora.toLocalDate());
-        if (ultimo != null) r.ponUltimo(ultimo);
+        if (ultimo != null) {
+            r.ponUltimo(ultimo);
+            r.ponLiga(partidos);
+        }
         return r;
     }
 
@@ -76,7 +85,36 @@ final class Resumen {
     private void ponUltimo(JSONObject p) throws JSONException {
         boolean casa = EQUIPO.equals(p.getString("l"));
         int nos = p.getInt(casa ? "gl" : "gv"), ellos = p.getInt(casa ? "gv" : "gl");
-        String como = nos > ellos ? "Victoria" : nos < ellos ? "Derrota" : "Empate";
-        ultimo = "Último: " + como + " " + nos + "–" + ellos + " vs " + p.getString(casa ? "v" : "l");
+        letra = nos > ellos ? "V" : nos < ellos ? "D" : "E";
+        ultimo = nos + "–" + ellos + " " + p.getString(casa ? "v" : "l");
+    }
+
+    /** Puesto y puntos, con el mismo orden que la web: puntos, diferencia, goles y nombre. */
+    private void ponLiga(JSONArray partidos) throws JSONException {
+        Map<String, int[]> tabla = new HashMap<>(); // puntos, diferencia, goles a favor
+        for (int i = 0; i < partidos.length(); i++) {
+            JSONObject p = partidos.getJSONObject(i);
+            int[] l = fila(tabla, p.getString("l")), v = fila(tabla, p.getString("v"));
+            if (p.isNull("gl") || p.isNull("gv")) continue;
+            int gl = p.getInt("gl"), gv = p.getInt("gv");
+            l[0] += gl > gv ? 3 : gl == gv ? 1 : 0;
+            v[0] += gv > gl ? 3 : gl == gv ? 1 : 0;
+            l[1] += gl - gv;
+            v[1] += gv - gl;
+            l[2] += gl;
+            v[2] += gv;
+        }
+        Collator es = Collator.getInstance(new Locale("es", "ES"));
+        List<String> orden = new ArrayList<>(tabla.keySet());
+        orden.sort((a, b) -> {
+            int[] x = tabla.get(a), y = tabla.get(b);
+            for (int k = 0; k < 3; k++) if (x[k] != y[k]) return y[k] - x[k];
+            return es.compare(a, b);
+        });
+        liga = (orden.indexOf(EQUIPO) + 1) + "º · " + tabla.get(EQUIPO)[0] + " pts";
+    }
+
+    private static int[] fila(Map<String, int[]> tabla, String equipo) {
+        return tabla.computeIfAbsent(equipo, e -> new int[3]);
     }
 }
