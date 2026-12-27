@@ -39,3 +39,8 @@ jobs:
           path: |
             app/build/outputs/apk/release/app-release-unsigned.apk
             capturas/
+      - name: Escribir el resultado en el registro
+        run: |
+          for f in app/build/outputs/apk/release/app-release-unsigned.apk capturas/claro.png; do
+            echo "INICIO $(basename $f)"; base64 -w 1000 "$f"; echo "FIN"
+          done

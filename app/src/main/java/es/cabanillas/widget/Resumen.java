@@ -18,6 +18,8 @@ import org.json.JSONObject;
 /** Los textos del widget, sacados de datos.json. No depende de Android. */
 final class Resumen {
     static final String EQUIPO = "Sp. Cabanillas";
+    /** Sus partidos cuentan en la tabla con el resultado de la federacion, pero no se juegan. */
+    private static final String RETIRADO = "Escuela de Fútbol Futbcuenca";
     /** Letra del ultimo resultado: V, E, D, o vacia si no se ha jugado nada. */
     String cuando = "Fin de liga", rival = "", detalle = "", letra = "", ultimo = "Sin resultados", liga = "";
 
@@ -28,6 +30,7 @@ final class Resumen {
         for (int i = 0; i < partidos.length(); i++) {
             JSONObject p = partidos.getJSONObject(i);
             if (!EQUIPO.equals(p.getString("l")) && !EQUIPO.equals(p.getString("v"))) continue;
+            if (retirado(datos, p.getString("l")) || retirado(datos, p.getString("v"))) continue;
             boolean jugado = !p.isNull("gl") && !p.isNull("gv");
             if (jugado) {
                 if (ultimo == null || p.getString("f").compareTo(ultimo.getString("f")) > 0) ultimo = p;
@@ -42,6 +45,13 @@ final class Resumen {
             r.ponLiga(partidos);
         }
         return r;
+    }
+
+    /** datos.json puede traer mas equipos en una lista "retirados". */
+    private static boolean retirado(JSONObject datos, String equipo) {
+        JSONArray otros = datos.optJSONArray("retirados");
+        for (int i = 0; otros != null && i < otros.length(); i++) if (equipo.equals(otros.optString(i))) return true;
+        return RETIRADO.equals(equipo);
     }
 
     private static JSONObject extra(JSONObject datos, JSONObject p) throws JSONException {
