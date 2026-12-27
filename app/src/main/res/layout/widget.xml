@@ -12,14 +12,14 @@
         android:background="@drawable/cabecera"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
+        android:paddingStart="14dp"
         android:paddingEnd="8dp">
 
         <ImageView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
+            android:layout_width="33dp"
+            android:layout_height="38dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/balon" />
+            android:src="@drawable/escudo" />
 
         <TextView
             android:layout_width="0dp"

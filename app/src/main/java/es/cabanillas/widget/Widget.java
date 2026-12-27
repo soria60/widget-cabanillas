@@ -9,6 +9,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
@@ -59,12 +61,36 @@ public class Widget extends AppWidgetProvider {
         return c.getSharedPreferences("pantallas", Context.MODE_PRIVATE);
     }
 
-    private static void cambiar(Context c, int id) {
+    private void cambiar(Context c, int id) {
         if (id == 0) return;
         String k = String.valueOf(id);
         pantallas(c).edit().putBoolean(k, !pantallas(c).getBoolean(k, false)).commit();
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         m.updateAppWidget(id, vista(c, id, alto(m, id)));
+        if (!pantallas(c).getBoolean(k, false)) return;
+        // La lista tarda un instante en llenarse; despues se baja hasta el Cabanillas
+        PendingResult espera = goAsync();
+        Handler h = new Handler(Looper.getMainLooper());
+        h.postDelayed(() -> bajar(c, m, id), 500);
+        h.postDelayed(() -> {
+            bajar(c, m, id);
+            espera.finish();
+        }, 1500);
+    }
+
+    /** Baja la lista hasta que se vea el Cabanillas. */
+    private static void bajar(Context c, AppWidgetManager m, int id) {
+        if (!pantallas(c).getBoolean(String.valueOf(id), false)) return;
+        try {
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.tabla);
+            List<Resumen.Fila> filas = Resumen.tabla(Descarga.guardado(c));
+            for (Resumen.Fila f : filas) {
+                if (Resumen.EQUIPO.equals(f.equipo)) v.setScrollPosition(R.id.tabla, Math.min(filas.size() - 1, f.puesto));
+            }
+            m.partiallyUpdateAppWidget(id, v);
+        } catch (JSONException e) {
+            Log.w("Cabanillas", "Datos raros", e);
+        }
     }
 
     /** Pinta todos los widgets con los ultimos datos guardados. */
@@ -83,7 +109,7 @@ public class Widget extends AppWidgetProvider {
     /** El widget para un alto en dp: si no cabe todo, se quitan filas y se reduce el titular. */
     static RemoteViews vista(Context c, int id, int alto) {
         String json = Descarga.guardado(c);
-        if (json != null && pantallas(c).getBoolean(String.valueOf(id), false)) return tabla(c, id, json);
+        if (json != null && pantallas(c).getBoolean(String.valueOf(id), false)) return tabla(c, id);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         float letra = c.getResources().getConfiguration().fontScale;
         boolean bajo = alto < 44 + 104 * letra;
@@ -118,19 +144,11 @@ public class Widget extends AppWidgetProvider {
         return v;
     }
 
-    private static RemoteViews tabla(Context c, int id, String json) {
+    private static RemoteViews tabla(Context c, int id) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.tabla);
         v.setRemoteAdapter(R.id.tabla, new Intent(c, Tabla.class).setData(Uri.parse("tabla:" + id)));
         v.setOnClickPendingIntent(R.id.volver, pulsar(c, CAMBIAR, id));
         v.setOnClickPendingIntent(R.id.cabecera, web(c));
-        try { // que el Cabanillas se vea sin tener que deslizar
-            List<Resumen.Fila> filas = Resumen.tabla(json);
-            for (Resumen.Fila f : filas) {
-                if (Resumen.EQUIPO.equals(f.equipo)) v.setScrollPosition(R.id.tabla, Math.min(filas.size() - 1, f.puesto));
-            }
-        } catch (JSONException e) {
-            Log.w("Cabanillas", "Datos raros", e);
-        }
         return v;
     }
 
