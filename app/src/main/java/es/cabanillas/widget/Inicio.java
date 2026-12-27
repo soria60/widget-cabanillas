@@ -3,6 +3,7 @@ package es.cabanillas.widget;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
@@ -30,7 +31,11 @@ public class Inicio extends Activity {
         super.onStart();
         getSharedPreferences("datos", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(alCambiar);
         mostrar();
-        Descarga.ahora(this);
+        // Al abrir la app se bajan al momento; si no hay red, queda pedido para cuando la haya
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            if (!Descarga.traer(app)) Descarga.ahora(app);
+        }).start();
     }
 
     @Override

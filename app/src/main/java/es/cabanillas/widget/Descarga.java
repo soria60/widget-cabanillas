@@ -47,17 +47,7 @@ public class Descarga extends JobService {
     @Override
     public boolean onStartJob(JobParameters p) {
         new Thread(() -> {
-            boolean bien = false;
-            try {
-                String json = bajar();
-                if (new JSONObject(json).getJSONArray("partidos").length() > 0) {
-                    getSharedPreferences("datos", MODE_PRIVATE).edit().putString("json", json).commit();
-                    bien = true;
-                }
-            } catch (IOException | JSONException e) {
-                android.util.Log.w("Cabanillas", "No se pudieron bajar los datos", e);
-            }
-            Widget.pintar(this);
+            boolean bien = traer(this);
             jobFinished(p, !bien);
         }).start();
         return true;
@@ -66,6 +56,22 @@ public class Descarga extends JobService {
     @Override
     public boolean onStopJob(JobParameters p) {
         return true;
+    }
+
+    /** Baja y guarda los datos y repinta los widgets. Fuera del hilo principal. */
+    static boolean traer(Context c) {
+        boolean bien = false;
+        try {
+            String json = bajar();
+            if (new JSONObject(json).getJSONArray("partidos").length() > 0) {
+                c.getSharedPreferences("datos", MODE_PRIVATE).edit().putString("json", json).commit();
+                bien = true;
+            }
+        } catch (IOException | JSONException e) {
+            android.util.Log.w("Cabanillas", "No se pudieron bajar los datos", e);
+        }
+        Widget.pintar(c);
+        return bien;
     }
 
     private static String bajar() throws IOException {
