@@ -45,8 +45,15 @@ adb shell input keyevent HOME; sleep 6
 adb exec-out screencap -p > capturas/puesto.png
 toca 'pts'; sleep 6
 adb exec-out screencap -p > capturas/tabla.png
-adb shell cmd uimode night yes; sleep 6
-adb exec-out screencap -p > capturas/tabla-oscura.png
 toca 'Volver'; sleep 4
 adb exec-out screencap -p > capturas/vuelta.png
+toca 'pts'; sleep 6
+echo "Inicio antes: $(adb shell pidof com.google.android.apps.nexuslauncher)"
+adb shell cmd uimode night yes; sleep 8
+echo "Inicio despues: $(adb shell pidof com.google.android.apps.nexuslauncher)"
+grep -q x v.xml; adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1
+adb exec-out cat /sdcard/v.xml | grep -q 'Volver' || { echo "Paso de pagina"; adb shell input swipe 900 1200 150 1200 200; sleep 3; }
+adb exec-out screencap -p > capturas/tabla-oscura.png
+echo "Fallos: $(adb logcat -d -b crash | grep -c FATAL)"
+adb logcat -d -b crash | tail -30
 adb logcat -d | grep -E 'Cabanillas|AndroidRuntime' | tail -40 || true
