@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -32,10 +32,10 @@ jobs:
           target: google_apis
           profile: pixel_6
           script: sh capturas.sh
-      - uses: actions/upload-artifact@v4
+      - name: Dejar el resultado en un borrador
         if: always()
-        with:
-          name: salida
-          path: |
-            app/build/outputs/apk/release/app-release-unsigned.apk
-            capturas/
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release-unsigned.apk sin-firmar.apk
+          gh release create "borrador-${{ github.run_number }}" sin-firmar.apk $(ls capturas/*.png 2>/dev/null) --draft --target "$GITHUB_SHA" --title "Borrador ${{ github.run_number }}" --notes "Compilacion sin firmar y capturas."
